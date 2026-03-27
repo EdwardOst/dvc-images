@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+ARG base_image=mcr.microsoft.com/devcontainers/base
+ARG base_tag=ubuntu
+ARG user=admin
+ARG umask=037
+
+FROM ${base_image}:${base_tag} AS dev_base
+
+  ARG user
+  ARG umask
+
+  LABEL org.opencontainers.image.source="https://github.com/EdwardOst/dvc-ubuntu"
+  LABEL org.opencontainers.image.description="Devcontainer Base Ubuntu image"
+  LABEL org.opencontainers.image.licenses="Apache-2.0"
+
+  ENV ENV=/etc/.shinit
+
+  WORKDIR /root
+
+  RUN --mount=type=secret,id=ADMIN_PASSWORD,env=ADMIN_PASSWORD \
+  # create shinit common to both bash and dash non-login shells
+    echo "umask ${umask}" > /etc/.shinit \
+    && echo "source /etc/.shinit" >> /etc/bash.bashrc \
+    \
+  # add umask command to profile.d for login shells
+    && echo "umask ${umask}" > /etc/profile.d/umask.sh \
+  # add to login.defs for user home creation and PAM
+    && sed "/^UMASK[[:space:]][[:space:]]*[0-9][0-9]*/s/[0-9][0-9]*/${umask}/" -i /etc/login.defs \
+    \
+  # add user to sudo group with no password required
+    && useradd -m ${user} \
+    && echo "${user}:${ADMIN_PASSWORD}" | chpasswd \
+    && usermod -a -G sudo ${user} \
+    && echo "${user}   ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/${user}
+
+  WORKDIR /home/${user}
+  USER ${user}
+
+  CMD ["bash"]
+
+  ONBUILD USER ${user}
+  ONBUILD WORKDIR /home/${user}

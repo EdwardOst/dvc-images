@@ -1,0 +1,35 @@
+{
+    "name": "Camel JBang & Knative Dev",
+    "image": "ghcr.io/edwardost/${localEnv:BASE_IMAGE:dvc-java}:${localEnv:BASE_TAG:1.0}",
+
+    "features": {
+#        "ghcr.io/devcontainers/features/common-utils:1": {
+#            "username": "vscode",
+#            "upgradePackages": true
+#        },
+#        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+#        "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {},
+        "ghcr.io/devcontainers-extra/features/jbang-sdkman:2": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "jdkVersion": "${localEnv:JDK_VERSION:latest}",
+            "version": "${localEnv:JBANG_VERSION:latest}"
+        }
+    },
+
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.kube,target=/home/vscode/.kube,type=bind,consistency=cached"
+  ],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.apache-camel-extension-pack",
+        "ms-kubernetes-tools.vscode-kubernetes-tools"
+      ]
+    }
+  },
+
+  "postCreateCommand": ". ~/.bashrc && jbang app install camel@apache/camel && camel plugin add kubernetes",
+  "remoteUser": "vscode"
+
+}

@@ -1,0 +1,13 @@
+{
+    "image": "ghcr.io/edwardost/${localEnv:BASE_IMAGE:dvc-ubuntu}:${localEnv:BASE_TAG:1.0}",
+
+    "features": {
+        "ghcr.io/devcontainers/features/java:1": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "version": "${localEnv:JDK_VERSION:latest}",
+            "installMaven": "${localEnv:INSTALL_MAVEN:true}",
+            "mavenVersion": "${localEnv:MAVEN_VERSION:latest}"
+        }
+    }
+
+}
