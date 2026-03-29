@@ -1,74 +1,88 @@
-#!/usr/bin/env bash
+# shellcheck disable=SC3043
 
-# Capture original state
-OLD_OPTS=$(set +o)
-
-# If the script errors or exits, restore the shell settings automatically
-trap 'eval "$OLD_OPTS"; trap - ERR EXIT' ERR EXIT
-
-set -euo pipefail
-
-# Build this devcontainer image from the repo using devpod.
+# Build a camel jbang devcontainer image from the repo using devpod.
 # Intelligent defaults are provided for all parameters except GH_TOKEN.
 
 dvc_camel() {
-  local -r registry="${registry:-ghcr.io}"
-  local -r git_user="${git_user:-edwardost}"
-  local -r image="${image:-dvc-camel}"
-  local -r tag="${tag:-1.0}"
-  local -r git_repo="${git_repo:-https://github.com/${git_user}/${image}.git}"
+  local -r git_user="${git_user:-${GIT_USER:-edwardost}}"
+  local -r registry="${registry:-${REGISTRY:-ghcr.io}}"
+  local -r owner="${owner:-${OWNER:-eost-dev}}"
+  local -r image="${image:-${IMAGE:-dvc-camel-jbang}}"
+  local -r tag="${tag:-${TAG:-1.0.0}}"
+  local -r git_repo="${git_repo:-https://${registry}/${owner}/${image}.git}"
   local -r build_local="${build_local:-true}"
-  local -r base_image="${base_image:-${BASE_IMAGE:-dvc-java}}"
-  local -r base_tag="${base_tag:-${BASE_TAG:-1.0}}"
+  local -r base_registry="${base_registry:-${BASE_REGISTRY:-ghcr.io}}"
+  local -r base_owner="${base_owner:-${BASE_OWNER:-eost-dev}}"
+  local -r base_image="${base_image:-${BASE_IMAGE:-dvc-jbang}}"
+  local -r base_tag="${base_tag:-${BASE_TAG:-1.0.0}}"
   local -r jdkDistro="${jdkDistro:-${JDK_DISTRO:-zulu}}"
-  local -r jdkVersion="${jdkVersion:-${JDK_VERSION:-latest}}"
-  local -r installMaven="${installMaven:-${INSTALL_MAVEN:-true}}"
+  local -r jdkVersion="${jdkVersion:-${JDK_VERSION:-25-zulu}}"
+  local -r jbangVersion="${jbangVersion:-${JBANG_VERSION:-latest}}"
   local -r mavenVersion="${mavenVersion:-${MAVEN_VERSION:-latest}}"
-  local -r jbagVersion="${jbangVersion:-${JBANG_VERSION:-latest}}"
 
-  "$@"
+  local -r usage="dvc_camel <config | build | publish | login>"
+
+  [ ${#} -lt 1 ] && printf "Usage: %s\n" "${usage}" >&2 && return 0
+
+  local -r cmd="${1:-}"
+  shift 1
+
+  case "${cmd}" in
+    "config" | "build" | "publish" | "login" )
+      dvc_camel_"${cmd}" "${@}"
+      ;;
+    "--help" | "-h")
+      printf "Usage %s\n" "${usage}"
+      return 0
+      ;;
+    *)
+      printf "Error: invalid command '%s'\n%s\n" "${cmd}" "${usage}"
+      return 1
+      ;;
+  esac
 }
 
 # Print the current configuration.
-config() {
-  printf "INFO: config: %s=%s\n" "registry" "${registry}" >&2
+dvc_camel_config() {
   printf "INFO: config: %s=%s\n" "git_user" "${git_user}" >&2
+  printf "INFO: config: %s=%s\n" "registry" "${registry}" >&2
+  printf "INFO: config: %s=%s\n" "owner" "${owner}" >&2
   printf "INFO: config: %s=%s\n" "image" "${image}" >&2
   printf "INFO: config: %s=%s\n" "tag" "${tag}" >&2
   printf "INFO: config: %s=%s\n" "git_repo" "${git_repo}"
   printf "INFO: config: %s=%s\n" "build_local" "${build_local}" >&2
+  printf "INFO: config: %s=%s\n" "base_registry" "${base_registry}" >&2
+  printf "INFO: config: %s=%s\n" "base_owner" "${base_owner}" >&2
   printf "INFO: config: %s=%s\n" "base_image" "${base_image}" >&2
   printf "INFO: config: %s=%s\n" "base_tag" "${base_tag}" >&2
   printf "INFO: config: %s=%s\n" "jdkDistro" "${jdkDistro}" >&2
   printf "INFO: config: %s=%s\n" "jdkVersion" "${jdkVersion}" >&2
-  printf "INFO: config: %s=%s\n" "installMaven" "${installMaven}" >&2
-  printf "INFO: config: %s=%s\n" "mavenVersion" "${mavenVersion}" >&2
   printf "INFO: config: %s=%s\n" "jbangVersion" "${jbangVersion}" >&2
-
+  printf "INFO: config: %s=%s\n" "mavenVersion" "${mavenVersion}" >&2
 }
 
 # Log into docker if necessary
-registry_login() {
-  printf "%s\n" "INFO: registry_login: started"
+dvc_camel_login() {
+  printf "%s\n" "INFO: dvc_camel_login: started"
 
   local -r registry="${registry:?registry shell variable is not defined}"
   local -r git_user="${git_user:?git_user shell variable is not defined}"
 
   # Throw an error if GH_TOKEN environment variable is not set.
   if printenv GH_TOKEN >/dev/null; then
-    printf "%s\n" "INFO: registry_login: GH_TOKEN is set and exported." >&2
+    printf "%s\n" "INFO: dvc_camel_login: GH_TOKEN is set and exported." >&2
   else
-    printf "%s\n" "ERROR: registry_login: GH_TOKEN is not set or not exported." >&2
+    printf "%s\n" "ERROR: dvc_camel_login: GH_TOKEN is not set or not exported." >&2
     return 1
   fi
 
-  docker login "${registry}" -u "${git_user}" --password-stdin <<< "$GH_TOKEN"
+  printf "%s" "${GH_TOKEN}" | docker login "github.com" -u "${git_user}" --password-stdin
 
-  printf "%s\n" "INFO: registry_login: finished"
+  printf "%s\n" "INFO: dvc_camel_login: finished"
 }
 
 # Build the devcontainer image locally.
-build() {
+dvc_camel_build() {
   printf "%s\n" "INFO: build: started"
 
   local -r build_local="${build_local:?build_local shell variable is not defined}"
@@ -79,7 +93,6 @@ build() {
   local -r base_tag="${base_tag:-${BASE_TAG:?base_tag shell variable is not set, and environment variable BASE_TAG is not set}}"
   local -r jdkDistro="${jdkDistro:-${JDK_DISTRO:?jdkDistro shell variable is not set, and environment variable JDK_DISTRO is not set}}"
   local -r jdkVersion="${jdkVersion:-${JDK_VERSION:?jdkVersion shell variable is not set, and environment variable JDK_VERSION is not set}}"
-  local -r installMaven="${installMaven:-${INSTALL_MAVEN:?installMaven shell variable is not set, and environment variable INSTALL_MAVEN is not set}}"
   local -r mavenVersion="${mavenVersion:-${MAVEN_VERSION:?mavenVersion shell variable is not set, and environment variable MAVEN_VERSION is not set}}"
   local -r jbangVersion="${jbangVersion:-${JBANG_VERSION:?mavenVersion shell variable is not set, and environment variable JBANG_VERSION is not set}}"
 
@@ -87,14 +100,12 @@ build() {
   # "local" here means building using the devcontainer from the current folder location rather than using devcontainer.json in a git repo.
   # Even if the gitrepo (non-local) is used as the source of the devcontainer, the resulting image is published to local docker repo
   if [ "${build_local}" = "true" ]; then
-    JDK_DISTRO="${jdkDistro}" JDK_VERSION="${jdkVersion}" INSTALL_MAVEN="${installMaven}" MAVEN_VERSION="${mavenVersion}" \
-      JBANG_VERSION="${jbang_version}" \
-      BASE_IMAGE="${base_image}" BASE_TAG="${base_tag}" \
-      devpod build . --repository "${image}" --skip-push --debug
+    JDK_DISTRO="${jdkDistro}" JDK_VERSION="${jdkVersion}" JBANG_VERSION="${jbangVersion}" MAVEN_VERSION="${mavenVersion}" \
+      BASE_REGISTRY="${base_registry}" BASE_OWNER="${base_owner}" BASE_IMAGE="${base_image}" BASE_TAG="${base_tag}" \
+      devpod build . --repository "${image}" --skip-push --debug 
   else
-    JDK_DISTRO="${jdkDistro}" JDK_VERSION="${jdkVersion}" INSTALL_MAVEN="${installMaven}" MAVEN_VERSION="${mavenVersion}" \
-      JBANG_VERSION="${jbang_version}" \
-      BASE_IMAGE="${base_image}" BASE_TAG="${base_tag}" \
+    JDK_DISTRO="${jdkDistro}" JDK_VERSION="${jdkVersion}" JBANG_VERSION="${jbangVersion}" MAVEN_VERSION="${mavenVersion}" \
+      BASE_REGISTRY="${base_registry}" BASE_OWNER="${base_owner}" BASE_IMAGE="${base_image}" BASE_TAG="${base_tag}" \
       devpod build "${git_repo}" --repository "${image}" --skip-push --debug
   fi
 
@@ -108,29 +119,27 @@ build() {
 }
 
 # Publish the devcontainer to a remote repository
-publish() {
-  printf "%s\n" "publish started"
+dvc_camel_publish() {
+  printf "%s\n" "dvc_camel_publish: started"
 
   local -r registry="${registry:?registry shell variable is not defined}"
   local -r git_user="${git_user:?git_user shell variable is not defined}"
   local -r image="${image:?image shell variable is not defined}"
   local -r tag="${tag:?tag shell variable is not defined}"
 
+  local -r remote_image="${registry}/${owner}/${image}:${tag}"
+
   # tag the local docker image for the remote registry
-  docker tag "${image}:${tag}" "${registry}/${git_user}/${image}:${tag}"
+  docker tag "${image}:${tag}" "${remote_image}"
 
   # confirm the new tag was built
-  docker images --filter "reference=*/*/${image}:${tag}"
+  docker images --filter "reference=${remote_image}"
 
   # push local docker image to the ghcr
-  docker push "${registry}/${git_user}/${image}:${tag}"
+  docker push "${remote_image}"
 
   # confirm that the image was saved to the repo
-  docker manifest inspect "${registry}/${git_user}/${image}:${tag}"
+  docker manifest inspect "${remote_image}"
 
-  printf "%s\n" "publish finished"
+  printf "%s\n" "dvc_camel_publish: finished"
 }
-
-# Restore normally if it finishes successfully
-eval "$OLD_OPTS"
-trap - ERR EXIT

@@ -1,35 +1,31 @@
 {
-    "name": "Camel JBang & Knative Dev",
-    "image": "ghcr.io/edwardost/${localEnv:BASE_IMAGE:dvc-java}:${localEnv:BASE_TAG:1.0}",
+    "name": "dvc-camel",
+//    "image": "${localEnv:BASE_REGISTRY:mcr.microsoft.com}/${localEnv:BASE_OWNER:devcontainers}/${localEnv:BASE_IMAGE:base}:${localEnv:BASE_TAG:ubuntu}",
+    "image": "${localEnv:BASE_REGISTRY:ghcr.io}/${localEnv:BASE_OWNER:eost-dev}/${localEnv:BASE_IMAGE:dvc-jbang}:${localEnv:BASE_TAG:1.0.0}",
 
     "features": {
-#        "ghcr.io/devcontainers/features/common-utils:1": {
-#            "username": "vscode",
-#            "upgradePackages": true
-#        },
-#        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-#        "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {},
-        "ghcr.io/devcontainers-extra/features/jbang-sdkman:2": {
-            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
-            "jdkVersion": "${localEnv:JDK_VERSION:latest}",
-            "version": "${localEnv:JBANG_VERSION:latest}"
-        }
+//        "ghcr.io/devcontainers-extra/features/jbang-sdkman:2": {
+//            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+//            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+//            "version": "${localEnv:JBANG_VERSION:latest}"
+//        },
+//        "ghcr.io/devcontainers-extra/features/maven-sdkman:2": {
+//            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+//            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+//            "version": "${localEnv:MAVEN_VERSION:latest}"
+//        },
+        "ghcr.io/eost-dev/dvc-features/camel-jbang:1": {}
     },
 
-  "mounts": [
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.kube,target=/home/vscode/.kube,type=bind,consistency=cached"
-  ],
+//    "overrideFeatureInstallOrder": [
+//        "ghcr.io/devcontainers-extra/features/jbang-sdkman",
+//        "ghcr.io/devcontainers-extra/features/maven-sdkman",
+//        "ghcr.io/eost-dev/dvc-features/camel-jbang"
+//    ],
 
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "redhat.apache-camel-extension-pack",
-        "ms-kubernetes-tools.vscode-kubernetes-tools"
-      ]
+    "customizations": {
+        "vscode": {
+            "extensions": [ "redhat.apache-camel-extension-pack", "ms-kubernetes-tools.vscode-kubernetes-tools" ]
+        }
     }
-  },
-
-  "postCreateCommand": ". ~/.bashrc && jbang app install camel@apache/camel && camel plugin add kubernetes",
-  "remoteUser": "vscode"
-
 }
