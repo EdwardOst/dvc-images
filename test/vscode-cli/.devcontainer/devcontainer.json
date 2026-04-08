@@ -1,0 +1,8 @@
+{
+  "name": "VSCode CLI",
+  "image": "ghcr.io/eost-dev/dvc-vscode-cli:1.0.0",
+
+  "appPort": [ "${localEnv:VSCODE_SERVE_WEB_HOST_PORT:8080}:${localEnv:VSCODE_SERVE_WEB_PORT:8000}" ],
+
+  "postStartCommand": "code serve-web --host ${localEnv:VSCODE_SERVE_WEB_IP:0.0.0.0} --port ${localEnv:VSCODE_SERVE_WEB_PORT:8000} --without-connection-token --accept-server-license-terms"
+}

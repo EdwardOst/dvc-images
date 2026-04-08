@@ -1,0 +1,4 @@
+dvc_registry="ghcr.io"
+dvc_owner="eost-dev"
+dvc_repo="dvc-features"
+dvc_namespace="${dvc_owner}/${dvc_repo}"

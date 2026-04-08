@@ -1,0 +1,4 @@
+{
+    "name": "dvc-temurin",
+    "image": "${localEnv:BASE_REGISTRY:docker.io}/${localEnv:BASE_OWNER:library}/${localEnv:BASE_IMAGE:eclipse-temurin}:${localEnv:BASE_TAG:21-jdk-noble}"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Camel JBang & Knative Dev",
+  "image": "ghcr.io/eost-dev/dvc-camel-jbang:1.0.0",
+
+  "mounts": [
+    {
+      "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.kube",
+      "target": "/home/vscode/.kube",
+      "type": "bind",
+      "consistency": "cached"
+    }
+  ],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.apache-camel-extension-pack",
+        "ms-kubernetes-tools.vscode-kubernetes-tools"
+      ]
+    }
+  }
+
+}

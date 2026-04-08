@@ -1,0 +1,7 @@
+{
+    "name": "base",
+    "image": "${localEnv:IMAGE:mcr.microsoft.com/devcontainers/base:ubuntu}",
+    "runArgs": [
+      "--label", "qlik_id=${localEnv:qlik_id:base}"
+    ]
+}

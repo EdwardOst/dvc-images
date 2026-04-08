@@ -1,32 +1,26 @@
 {
     "name": "Claude Dev Environment",
-    "build": { "dockerfile": "dockerfile",
-        "args": {
-            "base_image": "${localEnv:BASE_IMAGE:mcr.microsoft.com/devcontainers/base}",
-            "base_tag": "${localEnv:BASE_TAG:ubuntu}",
-            "user": "${localEnv:CLAUDE_USER:claude}"
-        },
-        "options": [
-            "--secret", "id=CLAUDE_PASSWORD,env=CLAUDE_PASSWORD"
-        ]
-    },
+    "image": "${localEnv:BASE_REGISTRY:mcr.microsoft.com}/${localEnv:BASE_OWNER:devcontainers}/${localEnv:BASE_IMAGE:base}:${localEnv:BASE_TAG:ubuntu}",
 
     "features": {
         "ghcr.io/devcontainers/features/git:1": {
             "version": "latest",
             "ppa": "true"
+        },
+        "ghcr.io/eost-dev/dvc-features/claude:1": {
+            "claude_user": "${localEnv:CLAUDE_USER:vscode}"
         }
     },
 
     "mounts": [
-        "source=${localEnv:HOME}/.claude,target=/home/${localEnv:CLAUDE_USER:claude}/.claude,type=bind"
+        "source=${localEnv:HOME}/.claude,target=/home/${localEnv:CLAUDE_USER:vscode}/.claude,type=bind"
     ],
 
     "containerEnv": {
-        "CLAUDE_CONFIG_DIR": "/home/${localEnv:CLAUDE_USER:claude}/.claude"
+        "CLAUDE_CONFIG_DIR": "/home/${localEnv:CLAUDE_USER:vscode}/.claude"
     },
 
-    "remoteUser": "${localEnv:CLAUDE_USER:claude}",
+    "remoteUser": "${localEnv:CLAUDE_USER:vscode}",
 
     "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind,consistency=cached",
     "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",

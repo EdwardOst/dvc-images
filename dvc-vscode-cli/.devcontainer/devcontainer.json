@@ -1,0 +1,14 @@
+{
+    "name": "VSCode CLI",
+    "image": "${localEnv:BASE_REGISTRY:mcr.microsoft.com}/${localEnv:BASE_OWNER:devcontainers}/${localEnv:BASE_IMAGE:base}:${localEnv:BASE_TAG:ubuntu}",
+
+    "appPort": [ "8080:8000" ],
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {
+            "version": "latest",
+            "ppa": "true"
+        },
+        "ghcr.io/eost-dev/dvc-features/vscode-cli:1": {}
+    }
+
+}

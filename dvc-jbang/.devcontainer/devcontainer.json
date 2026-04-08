@@ -1,0 +1,18 @@
+{
+    "name": "dvc-jbang",
+    "image": "${localEnv:BASE_REGISTRY:ghcr.io}/${localEnv:BASE_OWNER:eost-dev}/${localEnv:BASE_IMAGE:dvc-java}:${localEnv:BASE_TAG:1.0.0}",
+
+    "features": {
+        "ghcr.io/devcontainers-extra/features/jbang-sdkman:2": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+            "version": "${localEnv:JBANG_VERSION:latest}"
+        },
+        "ghcr.io/devcontainers-extra/features/maven-sdkman:2": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+            "version": "${localEnv:MAVEN_VERSION:latest}"
+        }
+    }
+
+}

@@ -1,0 +1,15 @@
+{
+  "name": "common-utils",
+  "image": "${localEnv:IMAGE:mcr.microsoft.com/devcontainers/base:ubuntu}",
+  "runArgs": [
+    "--label", "qlik_id=${localEnv:qlik_id:common-utils}"
+  ],
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh" : "false",
+      "installOhMyZsh" : "false",
+      "installOhMyZshConfig" : "false",
+      "username" : "edost"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+#!/bin/sh
+# shellcheck disable=SC3043
+
+set -eu
+
+entry_path="${0}"
+entry_dir="$(cd -P -- "$(dirname -- "$0")" && pwd -P)"
+entry_name="${0##*/}"
+script_path=$(readlink -f "$0")
+script_dir=$(dirname -- "${script_path}")
+script_name="${script_path##*/}"
+
+# shellcheck source=posix-util.sh
+. "${script_dir}/posix-util.sh"
+
+# shellcheck source=posix-string.sh
+. "${script_dir}/posix-string.sh"
+
+# shellcheck source=oras-util.sh
+. "${script_dir}/oras-util.sh"
+
+# shellcheck source=semantic-version.sh
+. "${script_dir}/semantic-version.sh"
+
+# default config
+dvc_registry="ghcr.io"
+dvc_owner="eost-dev"
+dvc_repo="dvc-features"
+
+# shellcheck source=config
+. "${script_dir}/config"
+
+WARNING_LOG=true
+INFO_LOG=true
+DEBUG_LOG=true
+
+debugLog "entry_path:" "${entry_path}"
+debugLog "entry_dir:" "${entry_dir}"
+debugLog "entry_name:" "${entry_name}"
+debugLog "script_path:" "${script_path}"
+debugLog "script_dir:" "${script_dir}"
+debugLog "script_name:" "${script_name}"
+
+param_dir="${1:-${PWD}}"
+
+if is_absolute_path "${param_dir}"; then
+    feature_dir="${param_dir}"
+else
+    feature_dir="${PWD}/${param_dir}"
+fi
+debugLog "${entry_name}:" "feature_dir:" "${feature_dir}"
+
+feature="${feature_dir##*/}"
+parent_dir="${feature_dir%/*}"
+src_segment="${parent_dir##*/}"
+debugLog "${entry_name}:" "feature:" "${feature}"
+debugLog "${entry_name}:" "parent_dir:" "${parent_dir}"
+debugLog "${entry_name}:" "src_segment:" "${src_segment}"
+
+if [ "${src_segment}" = "src" ]; then
+    publish_collection=false
+else
+    publish_collection=true
+fi
+debugLog "${entry_name}:" "publish_collection=${publish_collection}"
+
+if "${publish_collection}"; then
+    infoLog "${entry_name}:" "publishing collection..."
+    dvc_collection="devcontainer-collection.json"
+    generate_collection "${feature_dir}" "${dvc_owner}" "${dvc_repo}" "${dvc_collection}"
+    publish_collection "${dvc_collection}" "${dvc_registry}" "${dvc_owner}" "${dvc_repo}"
+else
+    _feature_file=""
+    infoLog "${entry_name}:" "generate_feature '${feature}' from '${feature_dir}'"
+    generate_feature "${feature_dir}" "${feature}" "_feature_file"
+
+    _feature_version=""
+    infoLog "${entry_name}:" "publish_feature '${feature}' from '${feature_dir}' using working file '${_feature_file}' to '${dvc_registry}/${dvc_owner}/${dvc_repo}'"
+    publish_feature "${_feature_file}" "${feature_dir}" "${dvc_registry}" "${dvc_owner}/${dvc_repo}" "${feature}" "_feature_version"
+
+    infoLog "${entry_name}:" "checking feature..."
+    check_feature "${dvc_registry}" "${dvc_owner}/${dvc_repo}" "${feature}" "${_feature_version}"
+fi

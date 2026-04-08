@@ -1,0 +1,33 @@
+{
+    "name": "Coder code-server",
+//    "image": "${localEnv:BASE_REGISTRY:mcr.microsoft.com}/${localEnv:BASE_OWNER:devcontainers}/${localEnv:BASE_IMAGE:base}:${localEnv:BASE_TAG:ubuntu}",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "code-server",
+
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {
+            "version": "latest",
+            "ppa": "true"
+        },
+        "ghcr.io/eost-dev/dvc-features/code-server:1": {
+            "code_server_user": "${localEnv:CODE_SERVER_USER:vscode}"
+        }
+    },
+
+//    "mounts": [
+//        "source=${localEnv:HOME}/.local/share/code-server,target=/home/${localEnv:CODE_SERVER_USER:vscode}/.local/code-server,type=bind",
+//        "source=${localEnv:HOME}/.config/code-server,target=/home/${localEnv:CODE_SERVER_USER:vscode}/.config/code-server,type=bind"
+//    ],
+
+    "containerEnv": {
+        "CODE_SERVER_PORT": "${localEnv:CODE_SERVER_PORT}"
+    },
+
+//    "containerEnv": {
+//        "CODE_SERVER_CONFIG": "/home/${localEnv:CODE_SERVER_USER:vscode}/.config/code-server/config.yaml"
+//    },
+
+    "remoteUser": "${localEnv:CODE_SERVER_USER:vscode}",
+
+    "postStartCommand": "echo localWorkspaceFolder='${localWorkspaceFolder}'"
+}

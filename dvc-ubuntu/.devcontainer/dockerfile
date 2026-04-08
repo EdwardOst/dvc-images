@@ -1,15 +1,17 @@
 # syntax=docker/dockerfile:1
 ARG base_image=mcr.microsoft.com/devcontainers/base
 ARG base_tag=ubuntu
-ARG user=admin
+ARG sudo_user=
 ARG umask=037
+ARG source_url="https://github.com/eost-dev/dvc-images"
 
 FROM ${base_image}:${base_tag} AS dev_base
 
-  ARG user
+  ARG sudo_user
   ARG umask
+  ARG source_url
 
-  LABEL org.opencontainers.image.source="https://github.com/EdwardOst/dvc-ubuntu"
+  LABEL org.opencontainers.image.source=${source_url}
   LABEL org.opencontainers.image.description="Devcontainer Base Ubuntu image"
   LABEL org.opencontainers.image.licenses="Apache-2.0"
 
@@ -17,26 +19,27 @@ FROM ${base_image}:${base_tag} AS dev_base
 
   WORKDIR /root
 
-  RUN --mount=type=secret,id=ADMIN_PASSWORD,env=ADMIN_PASSWORD \
+  RUN \
   # create shinit common to both bash and dash non-login shells
     echo "umask ${umask}" > /etc/.shinit \
     && echo "source /etc/.shinit" >> /etc/bash.bashrc \
     \
   # add umask command to profile.d for login shells
     && echo "umask ${umask}" > /etc/profile.d/umask.sh \
-  # add to login.defs for user home creation and PAM
+  # add to login.defs for sudo_user home creation and PAM
     && sed "/^UMASK[[:space:]][[:space:]]*[0-9][0-9]*/s/[0-9][0-9]*/${umask}/" -i /etc/login.defs \
     \
-  # add user to sudo group with no password required
-    && useradd -m ${user} \
-    && echo "${user}:${ADMIN_PASSWORD}" | chpasswd \
-    && usermod -a -G sudo ${user} \
-    && echo "${user}   ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/${user}
-
-  WORKDIR /home/${user}
-  USER ${user}
+  # add sudo_user to sudo group with no password required
+    && if [ -n "${sudo_user}" ]; then \
+          useradd -m ${sudo_user}; \
+          usermod -a -G sudo ${sudo_user}; \
+          echo "${sudo_user}   ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/${sudo_user}; \
+          usermod -s /usr/sbin/nologin ${sudo_user}; \
+          passwd -l "${sudo_user}"; \
+       fi \
+  # Lock the root accounts and disable its shells
+  # does not prevent accessing these accounts using docker run or exec or ssh
+    && usermod -s /usr/sbin/nologin root \
+    && passwd -l root
 
   CMD ["bash"]
-
-  ONBUILD USER ${user}
-  ONBUILD WORKDIR /home/${user}

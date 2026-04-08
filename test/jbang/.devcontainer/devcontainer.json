@@ -1,0 +1,5 @@
+{
+  "name": "Camel JBang & Knative Dev",
+  "image": "ghcr.io/eost-dev/dvc-jbang:1.0.0",
+
+}

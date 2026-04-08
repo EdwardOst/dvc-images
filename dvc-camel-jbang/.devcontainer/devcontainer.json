@@ -1,0 +1,14 @@
+{
+    "name": "dvc-camel",
+    "image": "${localEnv:BASE_REGISTRY:ghcr.io}/${localEnv:BASE_OWNER:eost-dev}/${localEnv:BASE_IMAGE:dvc-jbang}:${localEnv:BASE_TAG:1.0.0}",
+
+    "features": {
+        "ghcr.io/eost-dev/dvc-features/camel-jbang:1": {}
+    },
+
+    "customizations": {
+        "vscode": {
+            "extensions": [ "redhat.apache-camel-extension-pack", "ms-kubernetes-tools.vscode-kubernetes-tools" ]
+        }
+    }
+}

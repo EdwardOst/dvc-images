@@ -1,0 +1,34 @@
+{
+    "name": "Claude Dev Environment",
+    "build": { "dockerfile": "dockerfile",
+        "args": {
+            "base_image": "${localEnv:BASE_IMAGE:mcr.microsoft.com/devcontainers/base}",
+            "base_tag": "${localEnv:BASE_TAG:ubuntu}",
+            "user": "${localEnv:CLAUDE_USER:claude}"
+        },
+        "options": [
+            "--secret", "id=CLAUDE_PASSWORD,env=CLAUDE_PASSWORD"
+        ]
+    },
+
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {
+            "version": "latest",
+            "ppa": "true"
+        }
+    },
+
+    "mounts": [
+        "source=${localEnv:HOME}/.claude,target=/home/${localEnv:CLAUDE_USER:claude}/.claude,type=bind"
+    ],
+
+    "containerEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/${localEnv:CLAUDE_USER:claude}/.claude"
+    },
+
+    "remoteUser": "${localEnv:CLAUDE_USER:claude}",
+
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind,consistency=cached",
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "postStartCommand": "echo localWorkspaceFolder='${localWorkspaceFolder}' && echo localWorkspaceFolderBasename='${localWorkspaceFolderBasename}'"
+}

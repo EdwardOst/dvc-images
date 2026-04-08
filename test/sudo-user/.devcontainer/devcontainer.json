@@ -1,0 +1,9 @@
+{
+    "name": "default",
+    "image": "${localEnv:IMAGE:mcr.microsoft.com/devcontainers/base:ubuntu-24.04}",
+    "runArgs": [
+      "--label", "qlik_id=${localEnv:qlik_id:default}"
+    ]
+// ,
+//    "remoteUser": "ubuntu"
+}

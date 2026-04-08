@@ -1,0 +1,10 @@
+{
+    "name": "sudo-user",
+    "image": "${localEnv:IMAGE:mcr.microsoft.com/devcontainers/base:ubuntu}",
+    "runArgs": [
+      "--label", "qlik_id=${localEnv:qlik_id:sudo-user}"
+    ],
+    "features": {
+      "ghcr.io/eost-dev/dvc-features/sudo-user:1": {}
+    }
+}

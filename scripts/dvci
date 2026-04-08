@@ -1,0 +1,46 @@
+#!/bin/sh
+# shellcheck disable=SC2034
+
+set -eu
+
+entry_path="${0}"
+entry_dir="$(cd -P -- "$(dirname -- "$0")" && pwd -P)"
+entry_name="${0##*/}"
+script_path=$(readlink -f "$0")
+script_dir=$(dirname -- "${script_path}")
+script_name="${script_path##*/}"
+
+# shellcheck source=../util/posix-util.sh
+. "${script_dir}/util/posix-util.sh"
+# shellcheck source=dvc-image.sh
+. "${script_dir}/dvci.sh"
+# shellcheck source=registry-login.sh
+. "${script_dir}/registry-login.sh"
+# shellcheck source=dvci.fg
+[ -s "${script_dir}/dvci.cfg" ] && . "${script_dir}/dvci.cfg"
+# shellcheck disable=SC1091
+[ -s "${entry_dir}/dvci.cfg" ] && . "${entry_dir}/dvci.cfg"
+
+ERROR_LOG=true
+WARNING_LOG=true
+INFO_LOG=true
+DEBUG_LOG=true
+
+debugLog "entry_path:" "${entry_path}"
+debugLog "entry_dir:" "${entry_dir}"
+debugLog "entry_name:" "${entry_name}"
+debugLog "script_path:" "${script_path}"
+debugLog "script_dir:" "${script_dir}"
+debugLog "script_name:" "${script_name}"
+
+save_dir=""
+if [ ! "${PWD}" = "${entry_path}" ]; then
+    save_dir="${PWD}"
+    cd "${entry_path}"
+fi
+
+dvci "$@"
+
+if [ -n "${save_dir}" ]; then
+    cd "${save_dir}"
+fi

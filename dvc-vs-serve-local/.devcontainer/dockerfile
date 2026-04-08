@@ -1,0 +1,21 @@
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    gnupg \
+    libatomic1 \
+    python3 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Download and install the official VS Code CLI
+RUN curl -Lk 'https://visualstudio.com' --output vscode_cli.tar.gz \
+    && tar -xf vscode_cli.tar.gz \
+    && mv code /usr/local/bin/code \
+    && rm vscode_cli.tar.gz
+
+# Create workspace directory
+WORKDIR /workspace
+
+# Run the server on all interfaces (0.0.0.0) so the proxy can reach it
+ENTRYPOINT ["code", "serve-local", "--accept-server-license-terms", "--host", "0.0.0.0", "--port", "8000", "--without-connection-token"]

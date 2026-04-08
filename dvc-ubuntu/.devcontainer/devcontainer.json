@@ -1,22 +1,14 @@
 {
-    "name": "Ubuntu",
-    "initializeCommand": "test -f .devcontainer/.env || cp .devcontainer/.env.example .devcontainer/.env",
-    "runArgs": ["--env-file", "${localWorkspaceFolder}.devcontainer/.env"],
+    "name": "dvc-ubuntu",
     "build": { "dockerfile": "dockerfile",
         "args": {
-            "base_image": "${localEnv:BASE_IMAGE:mcr.microsoft.com/devcontainers/base}",
+            "base_image": "${localEnv:BASE_REGISTRY:mcr.microsoft.com}/${localEnv:BASE_OWNER:devcontainers}/${localEnv:BASE_IMAGE:base}",
             "base_tag": "${localEnv:BASE_TAG:ubuntu}",
-            "user": "${localEnv:ADMIN_USER:admin}"
-        },
-        "options": [
-            "--secret", "id=ADMIN_PASSWORD,env=ADMIN_PASSWORD"
-        ]
+            "sudo_user": "${localEnv:SUDO_USER:}"
+        }
     },
 
-    "containerUser": "${localEnv:CONTAINER_USER:${localEnv:ADMIN_USER:admin}}",
-    "remoteUser": "${localEnv:REMOTE_USER:${localEnv:ADMIN_USER:admin}}",
+    "containerUser": "${localEnv:SUDO_USER}",
+    "remoteUser": "${localEnv:SUDO_USER}"
 
-    "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind,consistency=cached",
-    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-    "postStartCommand": "echo localWorkspaceFolder='${localWorkspaceFolder}' && echo localWorkspaceFolderBasename='${localWorkspaceFolderBasename}'"
 }

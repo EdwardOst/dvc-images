@@ -1,0 +1,19 @@
+{
+  "name": "Kaoto & Camel JBang Dev Environment",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev-cli",
+  "workspaceFolder": "/workspace",
+
+  "forwardPorts": [8080, 8081],
+
+  "portsAttributes": {
+    "8080": {
+      "label": "Kaoto Visual Editor",
+      "onAutoForward": "notify"
+    },
+    "8081": {
+      "label": "Kaoto Backend API",
+      "onAutoForward": "silent"
+    }
+  }
+}

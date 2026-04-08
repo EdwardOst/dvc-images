@@ -1,0 +1,52 @@
+#!/bin/sh
+# shellcheck disable=SC3043
+
+set -eu
+
+entry_path="${0}"
+entry_dir="$(cd -P -- "$(dirname -- "$0")" && pwd -P)"
+entry_name="${0##*/}"
+script_path=$(readlink -f "$0")
+script_dir=$(dirname -- "${script_path}")
+script_name="${script_path##*/}"
+
+# shellcheck source=posix-util.sh
+. "${script_dir}/posix-util.sh"
+
+# shellcheck source=posix-string.sh
+. "${script_dir}/posix-string.sh"
+
+# shellcheck source=oras-util.sh
+. "${script_dir}/oras-util.sh"
+
+# shellcheck source=semantic-version.sh
+. "${script_dir}/semantic-version.sh"
+
+# default config
+dvc_registry="ghcr.io"
+dvc_owner="eost-dev"
+dvc_repo="dvc-features"
+
+# shellcheck source=config
+. "${script_dir}/config"
+
+WARNING_LOG=true
+INFO_LOG=true
+DEBUG_LOG=true
+
+debugLog "entry_path:" "${entry_path}"
+debugLog "entry_dir:" "${entry_dir}"
+debugLog "entry_name:" "${entry_name}"
+debugLog "script_path:" "${script_path}"
+debugLog "script_dir:" "${script_dir}"
+debugLog "script_name:" "${script_name}"
+
+param_dir="${1:-${PWD}}"
+
+if ! is_absolute_path "${param_dir}"; then
+    param_dir="${PWD}/${param_dir}"
+fi
+debugLog "${entry_name}:" "param_dir:" "${param_dir}"
+
+infoLog "${entry_name}:" "publishing collection of '${param_dir}' to '${dvc_registry}/${dvc_owner}/${dvc_repo}'"
+publish_all "${param_dir}" "${dvc_registry}" "${dvc_owner}" "${dvc_repo}"

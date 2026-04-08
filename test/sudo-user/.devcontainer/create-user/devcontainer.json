@@ -1,0 +1,20 @@
+{
+    "name": "create-user",
+    "image": "${localEnv:IMAGE:mcr.microsoft.com/devcontainers/base:ubuntu}",
+    "runArgs": [
+      "--label", "qlik_id=${localEnv:qlik_id:create-user}"
+    ],
+    "features": {
+      "ghcr.io/eost-dev/dvc-features/sudo-user:1": {},
+      "ghcr.io/eost-dev/dvc-features/create-user:1": {
+        "new_user": "eost",
+        "new_uid": "1010",
+        "new_group": "eost",
+        "new_gid": "1010"
+      }
+    },
+    "overrideFeatureInstallOrder": [
+      "ghcr.io/eost-dev/dvc-features/sudo-user:1",
+      "ghcr.io/eost-dev/dvc-features/create-user:1"
+    ]
+}

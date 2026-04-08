@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  code-server:
+    image: "${BASE_REGISTRY}/${BASE_OWNER}/${BASE_IMAGE}:${BASE_TAG}"
+    user: "${CODE_SERVER_USER}"
+    container_name: code-server
+    ports:
+      - "${CODE_SERVER_PORT}:${CODE_SERVER_PORT}"
+    volumes:
+      - ../:/workspace:z
+    entrypoint: ["code-server", "--bind-addr", "0.0.0.0:${CODE_SERVER_PORT}"]

@@ -1,0 +1,36 @@
+{
+    "name": "dvc-camel",
+    "image": "${localEnv:BASE_REGISTRY:quay.io}/${localEnv:BASE_OWNER:kaotoio}/${localEnv:BASE_IMAGE:kaoto-app}:${localEnv:BASE_TAG:main}",
+
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "upgradePackages": true
+        },
+        "ghcr.io/devcontainers-extra/features/jbang-sdkman:2": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+            "version": "${localEnv:JBANG_VERSION:latest}"
+        },
+        "ghcr.io/devcontainers-extra/features/maven-sdkman:2": {
+            "jdkDistro": "${localEnv:JDK_DISTRO:zulu}",
+            "jdkVersion": "${localEnv:JDK_VERSION:25-zulu}",
+            "version": "${localEnv:MAVEN_VERSION:latest}"
+        },
+        "ghcr.io/eost-dev/dvc-features/camel-jbang:1": {},
+        "ghcr.io/eost-dev/dvc-features/vscode-cli:1": {}
+    },
+
+    "overrideFeatureInstallOrder": [
+        "ghcr.io/devcontainers/features/common-utils",
+        "ghcr.io/devcontainers-extra/features/jbang-sdkman",
+        "ghcr.io/devcontainers-extra/features/maven-sdkman",
+        "ghcr.io/eost-dev/dvc-features/camel-jbang",
+        "ghcr.io/eost-dev/dvc-features/vscode-cli"
+    ],
+
+    "customizations": {
+        "vscode": {
+            "extensions": [ "redhat.apache-camel-extension-pack", "ms-kubernetes-tools.vscode-kubernetes-tools" ]
+        }
+    }
+}

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  dev-cli:
+    image: dvc-camel-jbang:1.0.0
+    container_name: camel-jbang
+    volumes:
+      - ../:/workspace:z
+    tty: true # Keeps the container running so you can exec into it
+    stdin_open: true
+
+  kaoto:
+    image: quay.io/kaotoio/kaoto-app:main
+    container_name: kaoto
+    ports:
+      - "8080:8080"
+    restart: always
+    volumes:
+      # Map your local project folder to the container's workspace
+      - ../:/workspace:z
+    environment:
+      - QUARKUS_HTTP_CORS_ORIGINS=http://localhost:8080
+      - QUARKUS_HTTP_CORS_METHODS=GET,POST,PUT,DELETE,OPTIONS
+      # Tell the backend where to find/save integration files
+      - KAOTO_PROJECT_DIRECTORY=/workspace
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/q/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

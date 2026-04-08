@@ -1,0 +1,4 @@
+{
+    "name": "Coder code-server Test Environment",
+    "image": "dvc-code-server:1.0.0"
+}
